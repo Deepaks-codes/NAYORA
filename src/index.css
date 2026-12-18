@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #173D2B;
+  --color-primary: #2F7650;
+  --color-fresh: #78A96B;
+  --color-bg-soft: #F6F8F3;
+  --color-ink: #202820;
+  --color-secondary: #737D73;
+  --color-border-soft: #E5EAE2;
+  --color-gold: #D6AE62;
+
+  --font-display: "Red Hat Text", sans-serif;
+  --font-sans: "Instrument Sans", sans-serif;
+  --font-mono: "Red Hat Mono", monospace;
+}
+
+@layer base {
+  body {
+    font-family: "Instrument Sans", sans-serif;
+    background-color: #F6F8F3;
+    color: #202820;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Red Hat Text", sans-serif;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
