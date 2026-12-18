@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { Logo } from '../../components/Logo';
 import { getRoleHomeRoute, useAuth } from '../../context/AuthContext';
+import { ROUTES } from '../../routes';
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -29,7 +31,19 @@ export const LoginPage: React.FC = () => {
       setError(res.error || 'Login failed.');
       return;
     }
-    navigate(getRoleHomeRoute(res.role || 'farmer'));
+    const from = location.state?.from;
+    const intendedPath =
+      typeof from?.pathname === 'string'
+        ? `${from.pathname}${from.search || ''}${from.hash || ''}`
+        : '';
+    navigate(
+      typeof intendedPath === 'string' &&
+        intendedPath.startsWith('/') &&
+        !intendedPath.startsWith('//')
+        ? intendedPath
+        : getRoleHomeRoute(res.role || 'farmer'),
+      { replace: true }
+    );
   };
 
   const fillDemo = (email: string) => {
@@ -42,7 +56,7 @@ export const LoginPage: React.FC = () => {
     <div className="min-h-screen bg-[#F6F8F3] flex flex-col justify-center py-10 px-4">
       <div className="max-w-md w-full mx-auto bg-white border border-[#E5EAE2] rounded-2xl p-6 sm:p-8">
         <div className="mb-6">
-          <Link to="/">
+          <Link to={ROUTES.home}>
             <Logo showTagline />
           </Link>
           <h1 className="font-display text-2xl font-bold text-[#173D2B] mt-6">
@@ -77,7 +91,7 @@ export const LoginPage: React.FC = () => {
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-semibold text-[#202820]">Password</label>
               <Link
-                to="/forgot-password"
+                to={ROUTES.forgotPassword}
                 className="text-xs font-medium text-[#2F7650] hover:underline"
               >
                 Forgot password?
@@ -149,7 +163,7 @@ export const LoginPage: React.FC = () => {
 
         <p className="mt-6 text-center text-xs text-[#535D53]">
           New to NAYORA?{' '}
-          <Link to="/register" className="font-semibold text-[#2F7650] hover:underline">
+          <Link to={ROUTES.register} className="font-semibold text-[#2F7650] hover:underline">
             Create an account
           </Link>
         </p>

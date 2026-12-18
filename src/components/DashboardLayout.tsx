@@ -27,6 +27,7 @@ import { Logo } from './Logo';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { SupportedLanguage, UserRole } from '../types';
+import { ROUTES } from '../routes';
 
 interface NavItem {
   label: string;
@@ -38,52 +39,52 @@ function getNavItems(role: UserRole): NavItem[] {
   switch (role) {
     case 'equipment_owner':
       return [
-        { label: 'Owner Dashboard', to: '/owner/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
-        { label: 'My Equipment', to: '/owner/equipment', icon: <Tractor className="w-4 h-4" /> },
-        { label: 'Add Equipment', to: '/owner/equipment/add', icon: <Store className="w-4 h-4" /> },
-        { label: 'Booking Requests', to: '/owner/bookings', icon: <CalendarCheck className="w-4 h-4" /> },
-        { label: 'Availability', to: '/owner/availability', icon: <CalendarCheck className="w-4 h-4" /> },
-        { label: 'Earnings', to: '/owner/earnings', icon: <Wallet className="w-4 h-4" /> },
-        { label: 'Reviews', to: '/owner/reviews', icon: <FileCheck2 className="w-4 h-4" /> },
+        { label: 'Owner Dashboard', to: ROUTES.ownerDashboard, icon: <LayoutDashboard className="w-4 h-4" /> },
+        { label: 'My Equipment', to: ROUTES.ownerEquipment, icon: <Tractor className="w-4 h-4" /> },
+        { label: 'Add Equipment', to: ROUTES.ownerEquipmentAdd, icon: <Store className="w-4 h-4" /> },
+        { label: 'Booking Requests', to: ROUTES.ownerBookings, icon: <CalendarCheck className="w-4 h-4" /> },
+        { label: 'Availability', to: ROUTES.ownerAvailability, icon: <CalendarCheck className="w-4 h-4" /> },
+        { label: 'Earnings', to: ROUTES.ownerEarnings, icon: <Wallet className="w-4 h-4" /> },
+        { label: 'Reviews', to: ROUTES.ownerReviews, icon: <FileCheck2 className="w-4 h-4" /> },
       ];
     case 'expert':
       return [
-        { label: 'Expert Dashboard', to: '/expert/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
-        { label: 'Consultations', to: '/expert/consultations', icon: <Users className="w-4 h-4" /> },
-        { label: 'Disease Reviews', to: '/expert/disease-reviews', icon: <ScanLine className="w-4 h-4" /> },
-        { label: 'Profile', to: '/expert/profile', icon: <User className="w-4 h-4" /> },
+        { label: 'Expert Dashboard', to: ROUTES.expertDashboard, icon: <LayoutDashboard className="w-4 h-4" /> },
+        { label: 'Consultations', to: ROUTES.expertConsultations, icon: <Users className="w-4 h-4" /> },
+        { label: 'Disease Reviews', to: ROUTES.expertDiseaseReviews, icon: <ScanLine className="w-4 h-4" /> },
+        { label: 'Profile', to: ROUTES.expertProfile, icon: <User className="w-4 h-4" /> },
       ];
     case 'buyer':
       return [
-        { label: 'Buyer Dashboard', to: '/buyer/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
-        { label: 'Browse Produce', to: '/buyer/produce', icon: <Sprout className="w-4 h-4" /> },
-        { label: 'My Enquiries', to: '/buyer/enquiries', icon: <Store className="w-4 h-4" /> },
-        { label: 'Profile', to: '/buyer/profile', icon: <User className="w-4 h-4" /> },
+        { label: 'Buyer Dashboard', to: ROUTES.buyerDashboard, icon: <LayoutDashboard className="w-4 h-4" /> },
+        { label: 'Browse Produce', to: ROUTES.buyerProduce, icon: <Sprout className="w-4 h-4" /> },
+        { label: 'My Enquiries', to: ROUTES.buyerEnquiries, icon: <Store className="w-4 h-4" /> },
+        { label: 'Profile', to: ROUTES.buyerProfile, icon: <User className="w-4 h-4" /> },
       ];
     case 'agri_admin':
     case 'platform_admin':
       return [
-        { label: 'Admin Overview', to: '/admin', icon: <ShieldCheck className="w-4 h-4" /> },
-        { label: 'Users', to: '/admin/users', icon: <Users className="w-4 h-4" /> },
-        { label: 'Equipment', to: '/admin/equipment', icon: <Tractor className="w-4 h-4" /> },
-        { label: 'Bookings', to: '/admin/bookings', icon: <CalendarCheck className="w-4 h-4" /> },
-        { label: 'Markets', to: '/admin/markets', icon: <TrendingUp className="w-4 h-4" /> },
-        { label: 'Schemes', to: '/admin/schemes', icon: <FileCheck2 className="w-4 h-4" /> },
-        { label: 'Settings', to: '/admin/settings', icon: <Settings className="w-4 h-4" /> },
+        { label: 'Admin Overview', to: ROUTES.admin, icon: <ShieldCheck className="w-4 h-4" /> },
+        { label: 'Users', to: `${ROUTES.admin}/users`, icon: <Users className="w-4 h-4" /> },
+        { label: 'Equipment', to: `${ROUTES.admin}/equipment`, icon: <Tractor className="w-4 h-4" /> },
+        { label: 'Bookings', to: `${ROUTES.admin}/bookings`, icon: <CalendarCheck className="w-4 h-4" /> },
+        { label: 'Markets', to: `${ROUTES.admin}/markets`, icon: <TrendingUp className="w-4 h-4" /> },
+        { label: 'Schemes', to: `${ROUTES.admin}/schemes`, icon: <FileCheck2 className="w-4 h-4" /> },
+        { label: 'Settings', to: `${ROUTES.admin}/settings`, icon: <Settings className="w-4 h-4" /> },
       ];
     case 'farmer':
     default:
       return [
-        { label: 'Dashboard', to: '/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
-        { label: 'Machinery Rental', to: '/equipment', icon: <Tractor className="w-4 h-4" /> },
-        { label: 'My Bookings', to: '/bookings', icon: <CalendarCheck className="w-4 h-4" /> },
-        { label: 'NAYORA AI', to: '/ai-assistant', icon: <Bot className="w-4 h-4" /> },
-        { label: 'Crop Library', to: '/crop-library', icon: <BookOpen className="w-4 h-4" /> },
-        { label: 'Disease Detection', to: '/disease-detection', icon: <ScanLine className="w-4 h-4" /> },
-        { label: 'Market Prices', to: '/markets', icon: <TrendingUp className="w-4 h-4" /> },
-        { label: 'Smart Farming', to: '/weather', icon: <CloudSun className="w-4 h-4" /> },
-        { label: 'My Farm', to: '/farm', icon: <Sprout className="w-4 h-4" /> },
-        { label: 'Govt Schemes', to: '/schemes', icon: <FileCheck2 className="w-4 h-4" /> },
+        { label: 'Dashboard', to: ROUTES.dashboard, icon: <LayoutDashboard className="w-4 h-4" /> },
+        { label: 'Machinery Rental', to: ROUTES.equipment, icon: <Tractor className="w-4 h-4" /> },
+        { label: 'My Bookings', to: ROUTES.bookings, icon: <CalendarCheck className="w-4 h-4" /> },
+        { label: 'NAYORA AI', to: ROUTES.aiAssistant, icon: <Bot className="w-4 h-4" /> },
+        { label: 'Crop Library', to: ROUTES.cropLibrary, icon: <BookOpen className="w-4 h-4" /> },
+        { label: 'Disease Detection', to: ROUTES.diseaseDetection, icon: <ScanLine className="w-4 h-4" /> },
+        { label: 'Market Prices', to: ROUTES.markets, icon: <TrendingUp className="w-4 h-4" /> },
+        { label: 'Smart Farming', to: ROUTES.weather, icon: <CloudSun className="w-4 h-4" /> },
+        { label: 'My Farm', to: ROUTES.farm, icon: <Sprout className="w-4 h-4" /> },
+        { label: 'Govt Schemes', to: ROUTES.schemes, icon: <FileCheck2 className="w-4 h-4" /> },
       ];
   }
 }
@@ -115,7 +116,7 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode; title?: stri
 
   const handleLogout = async () => {
     await logout();
-    navigate('/login');
+    navigate(ROUTES.login);
   };
 
   return (
@@ -123,7 +124,7 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode; title?: stri
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-[#E5EAE2] z-30">
         <div className="h-16 px-5 flex items-center border-b border-[#E5EAE2]">
-          <Link to="/" className="focus:outline-none">
+          <Link to={ROUTES.home} className="focus:outline-none">
             <Logo />
           </Link>
         </div>
@@ -154,7 +155,7 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode; title?: stri
 
         <div className="p-3 border-t border-[#E5EAE2] space-y-1">
           <Link
-            to="/profile"
+            to={ROUTES.profile}
             className="flex items-center gap-3 px-3 py-2 rounded-[10px] text-sm font-medium text-[#535D53] hover:bg-[#EEF2EA]"
           >
             <User className="w-4 h-4" />
@@ -269,7 +270,7 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode; title?: stri
                   <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#E5EAE2]">
                     <span className="text-sm font-semibold text-[#173D2B]">Notifications</span>
                     <Link
-                      to="/notifications"
+                      to={ROUTES.notifications}
                       onClick={() => setNotifOpen(false)}
                       className="text-xs font-medium text-[#2F7650] hover:underline"
                     >
@@ -320,14 +321,14 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode; title?: stri
               {profileOpen && (
                 <div className="absolute right-0 mt-2 w-48 bg-white border border-[#E5EAE2] rounded-2xl shadow-lg p-1.5 z-40">
                   <Link
-                    to="/profile"
+                    to={ROUTES.profile}
                     onClick={() => setProfileOpen(false)}
                     className="block px-3 py-2 text-sm rounded-xl hover:bg-[#F6F8F3]"
                   >
                     My Profile
                   </Link>
                   <Link
-                    to="/settings"
+                    to={ROUTES.settings}
                     onClick={() => setProfileOpen(false)}
                     className="block px-3 py-2 text-sm rounded-xl hover:bg-[#F6F8F3]"
                   >
@@ -354,7 +355,7 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode; title?: stri
         {(!user || user.role === 'farmer') && (
           <nav className="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-white border-t border-[#E5EAE2] flex items-center justify-around px-2 z-30">
             <Link
-              to="/dashboard"
+              to={ROUTES.dashboard}
               className={`flex flex-col items-center gap-0.5 text-[11px] font-medium ${
                 location.pathname === '/dashboard' ? 'text-[#173D2B]' : 'text-[#737D73]'
               }`}
@@ -363,7 +364,7 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode; title?: stri
               <span>Home</span>
             </Link>
             <Link
-              to="/equipment"
+              to={ROUTES.equipment}
               className={`flex flex-col items-center gap-0.5 text-[11px] font-medium ${
                 location.pathname.startsWith('/equipment') ? 'text-[#173D2B]' : 'text-[#737D73]'
               }`}
@@ -372,7 +373,7 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode; title?: stri
               <span>Rentals</span>
             </Link>
             <Link
-              to="/ai-assistant"
+              to={ROUTES.aiAssistant}
               className={`flex flex-col items-center gap-0.5 text-[11px] font-medium ${
                 location.pathname === '/ai-assistant' ? 'text-[#173D2B]' : 'text-[#737D73]'
               }`}
@@ -381,7 +382,7 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode; title?: stri
               <span>AI</span>
             </Link>
             <Link
-              to="/markets"
+              to={ROUTES.markets}
               className={`flex flex-col items-center gap-0.5 text-[11px] font-medium ${
                 location.pathname.startsWith('/markets') ? 'text-[#173D2B]' : 'text-[#737D73]'
               }`}

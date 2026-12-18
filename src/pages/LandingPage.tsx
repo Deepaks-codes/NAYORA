@@ -13,6 +13,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { Logo } from '../components/Logo';
+import { ROUTES } from '../routes';
 
 export const LandingPage: React.FC = () => {
   return (
@@ -20,32 +21,32 @@ export const LandingPage: React.FC = () => {
       {/* Navbar */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E5EAE2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/">
+          <Link to={ROUTES.home}>
             <Logo />
           </Link>
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#535D53]">
             <a href="#features" className="hover:text-[#173D2B]">
               Platform
             </a>
-            <Link to="/equipment" className="hover:text-[#173D2B]">
+            <Link to={ROUTES.equipment} className="hover:text-[#173D2B]">
               Machinery Rental
             </Link>
-            <Link to="/about" className="hover:text-[#173D2B]">
+            <Link to={ROUTES.about} className="hover:text-[#173D2B]">
               About
             </Link>
-            <Link to="/schemes" className="hover:text-[#173D2B]">
+            <Link to={ROUTES.schemes} className="hover:text-[#173D2B]">
               Govt Schemes
             </Link>
           </nav>
           <div className="flex items-center gap-3">
             <Link
-              to="/login"
+              to={ROUTES.login}
               className="px-4 py-2 text-sm font-semibold text-[#173D2B] hover:bg-[#EEF2EA] rounded-[10px] transition-colors"
             >
               Sign In
             </Link>
             <Link
-              to="/register"
+              to={ROUTES.register}
               className="px-4 py-2 text-sm font-semibold bg-[#2F7650] text-white hover:bg-[#173D2B] rounded-[10px] transition-colors"
             >
               Get Started
@@ -72,14 +73,14 @@ export const LandingPage: React.FC = () => {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              to="/register"
+              to={ROUTES.register}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-[10px] bg-[#173D2B] text-white font-semibold text-sm hover:bg-[#2F7650] transition-colors"
             >
               Get Started
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              to="/equipment"
+              to={ROUTES.equipment}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-[10px] bg-white border border-[#E5EAE2] text-[#173D2B] font-semibold text-sm hover:bg-[#EEF2EA] transition-colors"
             >
               Explore Platform
@@ -136,37 +137,37 @@ export const LandingPage: React.FC = () => {
                 icon: <Tractor className="w-5 h-5 text-[#2F7650]" />,
                 title: 'Machinery Rental Marketplace',
                 desc: 'Search tractors, rotavators, harvesters, and sprayers nearby with conflict-free date booking.',
-                to: '/equipment',
+                to: ROUTES.equipment,
               },
               {
                 icon: <Bot className="w-5 h-5 text-[#2F7650]" />,
                 title: 'NAYORA AI Assistant',
                 desc: 'Multilingual advisory in Tamil, English, Hindi, Telugu, Malayalam, and Kannada.',
-                to: '/ai-assistant',
+                to: ROUTES.aiAssistant,
               },
               {
                 icon: <ScanLine className="w-5 h-5 text-[#2F7650]" />,
                 title: 'Crop Disease Detection',
                 desc: 'Upload leaf photos for structured diagnostics and request agricultural expert reviews.',
-                to: '/disease-detection',
+                to: ROUTES.diseaseDetection,
               },
               {
                 icon: <TrendingUp className="w-5 h-5 text-[#2F7650]" />,
                 title: 'Market Intelligence',
                 desc: 'Compare mandi prices, track historical trends, and connect directly with verified buyers.',
-                to: '/markets',
+                to: ROUTES.markets,
               },
               {
                 icon: <CloudSun className="w-5 h-5 text-[#2F7650]" />,
                 title: 'Smart Farming & Soil Health',
                 desc: 'Manage farm plots, crop stages, irrigation schedules, and soil nutrient reports.',
-                to: '/weather',
+                to: ROUTES.weather,
               },
               {
                 icon: <FileCheck2 className="w-5 h-5 text-[#2F7650]" />,
                 title: 'Government Schemes',
                 desc: 'Check eligibility for PM-KISAN, SMAM subsidies, and crop insurance in minutes.',
-                to: '/schemes',
+                to: ROUTES.schemes,
               },
             ].map((item) => (
               <Link
@@ -232,19 +233,19 @@ export const LandingPage: React.FC = () => {
           <div>
             <h4 className="font-semibold text-sm mb-3">Platform</h4>
             <ul className="space-y-2 text-xs text-[#DCE2D8]">
-              <li><Link to="/equipment" className="hover:text-white">Machinery Rental</Link></li>
-              <li><Link to="/ai-assistant" className="hover:text-white">NAYORA AI</Link></li>
-              <li><Link to="/crop-library" className="hover:text-white">Crop Library</Link></li>
-              <li><Link to="/markets" className="hover:text-white">Market Prices</Link></li>
+              <li><Link to={ROUTES.equipment} className="hover:text-white">Machinery Rental</Link></li>
+              <li><Link to={ROUTES.aiAssistant} className="hover:text-white">NAYORA AI</Link></li>
+              <li><Link to={ROUTES.cropLibrary} className="hover:text-white">Crop Library</Link></li>
+              <li><Link to={ROUTES.markets} className="hover:text-white">Market Prices</Link></li>
             </ul>
           </div>
           <div>
             <h4 className="font-semibold text-sm mb-3">Company</h4>
             <ul className="space-y-2 text-xs text-[#DCE2D8]">
-              <li><Link to="/about" className="hover:text-white">About NAYORA</Link></li>
-              <li><Link to="/schemes" className="hover:text-white">Government Schemes</Link></li>
-              <li><Link to="/login" className="hover:text-white">Sign In</Link></li>
-              <li><Link to="/register" className="hover:text-white">Register</Link></li>
+              <li><Link to={ROUTES.about} className="hover:text-white">About NAYORA</Link></li>
+              <li><Link to={ROUTES.schemes} className="hover:text-white">Government Schemes</Link></li>
+              <li><Link to={ROUTES.login} className="hover:text-white">Sign In</Link></li>
+              <li><Link to={ROUTES.register} className="hover:text-white">Register</Link></li>
             </ul>
           </div>
           <div>

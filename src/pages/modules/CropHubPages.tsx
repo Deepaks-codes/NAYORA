@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Heart, Search } from 'lucide-react';
 import { DashboardLayout } from '../../components/DashboardLayout';
 import { useData } from '../../context/DataContext';
+import { ROUTES } from '../../routes';
 
 export const CropLibraryPage: React.FC = () => {
   const { crops, toggleFavoriteCrop } = useData();
@@ -59,7 +60,7 @@ export const CropLibraryPage: React.FC = () => {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <Link
-                      to={`/crop-library/${crop.id}`}
+                      to={ROUTES.cropDetail(crop.id)}
                       className="font-display font-semibold text-[#173D2B] hover:text-[#2F7650]"
                     >
                       {crop.name}
@@ -82,7 +83,7 @@ export const CropLibraryPage: React.FC = () => {
                   <p className="text-xs text-[#535D53] mt-2">Duration: {crop.duration_days}</p>
                 </div>
                 <Link
-                  to={`/crop-library/${crop.id}`}
+                  to={ROUTES.cropDetail(crop.id)}
                   className="mt-4 block text-center py-2 rounded-[10px] bg-[#F6F8F3] border border-[#E5EAE2] text-xs font-semibold text-[#173D2B] hover:bg-[#E3F2DD]"
                 >
                   View Cultivation Guide
@@ -104,7 +105,7 @@ export const CropDetailPage: React.FC = () => {
   if (!crop) {
     return (
       <DashboardLayout title="Crop Not Found">
-        <Link to="/crop-library" className="text-sm text-[#2F7650] underline">
+        <Link to={ROUTES.cropLibrary} className="text-sm text-[#2F7650] underline">
           Back to Crop Library
         </Link>
       </DashboardLayout>
@@ -115,7 +116,7 @@ export const CropDetailPage: React.FC = () => {
     <DashboardLayout title={crop.name}>
       <div className="max-w-4xl space-y-6">
         <Link
-          to="/crop-library"
+          to={ROUTES.cropLibrary}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#173D2B]"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Crop Library

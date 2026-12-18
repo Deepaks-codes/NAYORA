@@ -5,6 +5,7 @@ import { DashboardLayout } from '../../components/DashboardLayout';
 import { ProductImage } from '../../components/ProductImage';
 import { useData } from '../../context/DataContext';
 import { EquipmentCategory } from '../../types';
+import { ROUTES } from '../../routes';
 
 const CATEGORIES: Array<'All' | EquipmentCategory> = [
   'All',
@@ -137,7 +138,7 @@ export const EquipmentMarketplace: React.FC = () => {
             {filtered.map((item) => (
               <Link
                 key={item.id}
-                to={`/equipment/${item.id}`}
+                to={ROUTES.equipmentDetail(item.id)}
                 className="group bg-white border border-[#E5EAE2] rounded-2xl overflow-hidden hover:border-[#2F7650] transition-all flex flex-col"
               >
                 <div className="relative h-48 bg-[#EEF2EA]">

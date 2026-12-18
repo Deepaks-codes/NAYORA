@@ -6,6 +6,7 @@ import { StatusBadge } from '../../components/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { EquipmentCategory } from '../../types';
+import { ROUTES } from '../../routes';
 
 export const OwnerDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -32,7 +33,7 @@ export const OwnerDashboard: React.FC = () => {
             </p>
           </div>
           <Link
-            to="/owner/equipment/add"
+            to={ROUTES.ownerEquipmentAdd}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[10px] bg-[#173D2B] text-white text-xs font-semibold hover:bg-[#2F7650]"
           >
             <Plus className="w-4 h-4" /> Add Equipment
@@ -71,7 +72,7 @@ export const OwnerDashboard: React.FC = () => {
             <h3 className="font-display text-base font-semibold text-[#173D2B]">
               Recent Booking Requests
             </h3>
-            <Link to="/owner/bookings" className="text-xs font-semibold text-[#2F7650] hover:underline">
+            <Link to={ROUTES.ownerBookings} className="text-xs font-semibold text-[#2F7650] hover:underline">
               Manage all
             </Link>
           </div>
@@ -116,7 +117,7 @@ export const OwnerEquipmentList: React.FC = () => {
       <div className="space-y-4">
         <div className="flex justify-end">
           <Link
-            to="/owner/equipment/add"
+            to={ROUTES.ownerEquipmentAdd}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#173D2B] text-white text-xs font-semibold"
           >
             <Plus className="w-4 h-4" /> Add Equipment
@@ -150,7 +151,7 @@ export const OwnerEquipmentList: React.FC = () => {
                   </button>
                   <div className="flex items-center gap-2">
                     <Link
-                      to={`/owner/equipment/${item.id}/edit`}
+                      to={ROUTES.ownerEquipmentEdit(item.id)}
                       className="p-1.5 rounded-lg border border-[#E5EAE2] hover:bg-[#F6F8F3]"
                       aria-label="Edit"
                     >
@@ -225,7 +226,7 @@ export const OwnerEquipmentForm: React.FC = () => {
         specs: { Added: 'Owner Listing' },
       });
     }
-    navigate('/owner/equipment');
+    navigate(ROUTES.ownerEquipment);
   };
 
   return (
@@ -337,7 +338,7 @@ export const OwnerEquipmentForm: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => navigate('/owner/equipment')}
+            onClick={() => navigate(ROUTES.ownerEquipment)}
             className="px-5 py-2.5 rounded-[10px] border border-[#E5EAE2] text-sm font-semibold"
           >
             Cancel

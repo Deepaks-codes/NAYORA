@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { SupportedLanguage, UserProfile, UserRole } from '../types';
+import { ROUTES } from '../routes';
 
 interface RegisterPayload {
   full_name: string;
@@ -17,7 +18,10 @@ interface AuthContextValue {
   user: UserProfile | null;
   loading: boolean;
   login: (identifier: string, password: string) => Promise<{ ok: boolean; error?: string; role?: UserRole }>;
-  register: (payload: RegisterPayload) => Promise<{ ok: boolean; error?: string }>;
+  register: (payload: RegisterPayload) => Promise<{ ok: boolean; error?: string; verificationRequired?: boolean }>;
+  verifyRegistration: (email: string, token: string) => Promise<{ ok: boolean; error?: string }>;
+  requestPasswordReset: (email: string) => Promise<{ ok: boolean; error?: string }>;
+  updatePassword: (password: string) => Promise<{ ok: boolean; error?: string }>;
   selectRole: (role: UserRole) => Promise<{ ok: boolean; error?: string }>;
   updateProfile: (updates: Partial<UserProfile>) => Promise<void>;
   logout: () => Promise<void>;
@@ -27,6 +31,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const SESSION_KEY = 'nayora_session_user';
 const USERS_KEY = 'nayora_local_users';
+const PENDING_PROFILE_KEY = 'nayora_pending_profile';
 
 const DEFAULT_DEMO_USERS: Array<UserProfile & { password: string }> = [
   {
@@ -149,8 +154,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = async (identifier: string, password: string) => {
     if (isSupabaseConfigured && supabase) {
+      let email = identifier.trim();
+      if (!email.includes('@')) {
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('email')
+          .eq('mobile', email)
+          .maybeSingle();
+        if (profileError) return { ok: false, error: profileError.message };
+        if (!profile?.email) {
+          return { ok: false, error: 'Invalid email/mobile or password.' };
+        }
+        email = profile.email;
+      }
+
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: identifier,
+        email,
         password,
       });
       if (error) return { ok: false, error: error.message };
@@ -189,25 +208,51 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { data, error } = await supabase.auth.signUp({
         email: payload.email,
         password: payload.password,
+        options: {
+          data: {
+            full_name: payload.full_name,
+            mobile: payload.mobile,
+            preferred_language: payload.preferred_language,
+            state: payload.state,
+            district: payload.district,
+            village: payload.village,
+          },
+        },
       });
       if (error) return { ok: false, error: error.message };
-      if (data.user) {
-        const newProfile: UserProfile = {
-          id: data.user.id,
-          full_name: payload.full_name,
-          email: payload.email,
-          mobile: payload.mobile,
-          role: 'farmer',
-          preferred_language: payload.preferred_language,
-          state: payload.state,
-          district: payload.district,
-          village: payload.village,
-          verified: false,
-          created_at: new Date().toISOString(),
-        };
-        await supabase.from('profiles').insert(newProfile);
-        setUser(newProfile);
+      if (!data.user) {
+        return { ok: false, error: 'Account creation did not return a user.' };
       }
+
+      const profile: UserProfile = {
+        id: data.user.id,
+        full_name: payload.full_name,
+        email: data.user.email || payload.email,
+        mobile: payload.mobile,
+        role: 'farmer',
+        preferred_language: payload.preferred_language,
+        state: payload.state,
+        district: payload.district,
+        village: payload.village,
+        verified: Boolean(data.user.email_confirmed_at),
+        created_at: data.user.created_at,
+      };
+      if (!data.session) {
+        const { password: _password, ...pendingProfile } = payload;
+        sessionStorage.setItem(PENDING_PROFILE_KEY, JSON.stringify(pendingProfile));
+        return { ok: true, verificationRequired: true };
+      }
+
+      const { data: savedProfile, error: profileError } = await supabase
+        .from('profiles')
+        .upsert(profile)
+        .select('*')
+        .single();
+      if (profileError) {
+        await supabase.auth.signOut();
+        return { ok: false, error: profileError.message };
+      }
+      setUser(savedProfile as UserProfile);
       return { ok: true };
     }
 
@@ -235,6 +280,85 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(profile);
     localStorage.setItem(SESSION_KEY, JSON.stringify(profile));
     return { ok: true };
+  };
+
+  const verifyRegistration = async (email: string, token: string) => {
+    if (!isSupabaseConfigured || !supabase) {
+      return { ok: false, error: 'Email verification is unavailable in local demo mode.' };
+    }
+
+    const { data, error } = await supabase.auth.verifyOtp({
+      email: email.trim(),
+      token: token.trim(),
+      type: 'signup',
+    });
+    if (error) return { ok: false, error: error.message };
+    if (!data.user) return { ok: false, error: 'Verification did not return an authenticated user.' };
+
+    let pendingProfile: Partial<RegisterPayload> = {};
+    const savedProfile = sessionStorage.getItem(PENDING_PROFILE_KEY);
+    if (savedProfile) {
+      try {
+        pendingProfile = JSON.parse(savedProfile);
+      } catch {
+        sessionStorage.removeItem(PENDING_PROFILE_KEY);
+      }
+    }
+
+    const userEmail = data.user.email || email.trim();
+    if (
+      pendingProfile.email &&
+      pendingProfile.email.toLowerCase() !== userEmail.toLowerCase()
+    ) {
+      await supabase.auth.signOut();
+      return { ok: false, error: 'The verification code does not match this registration email.' };
+    }
+
+    const metadata = data.user.user_metadata || {};
+    const profile: UserProfile = {
+      id: data.user.id,
+      full_name: pendingProfile.full_name || metadata.full_name || '',
+      email: userEmail,
+      mobile: pendingProfile.mobile || metadata.mobile || '',
+      role: 'farmer',
+      preferred_language: pendingProfile.preferred_language || metadata.preferred_language || 'en',
+      state: pendingProfile.state || metadata.state || '',
+      district: pendingProfile.district || metadata.district || '',
+      village: pendingProfile.village || metadata.village || '',
+      verified: true,
+      created_at: data.user.created_at,
+    };
+
+    const { data: saved, error: profileError } = await supabase
+      .from('profiles')
+      .upsert(profile)
+      .select('*')
+      .single();
+    if (profileError) return { ok: false, error: profileError.message };
+
+    sessionStorage.removeItem(PENDING_PROFILE_KEY);
+    setUser(saved as UserProfile);
+    return { ok: true };
+  };
+
+  const requestPasswordReset = async (email: string) => {
+    if (!isSupabaseConfigured || !supabase) {
+      return { ok: false, error: 'Password reset is unavailable in local demo mode.' };
+    }
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: new URL(ROUTES.updatePassword, window.location.origin).toString(),
+    });
+    return error ? { ok: false, error: error.message } : { ok: true };
+  };
+
+  const updatePassword = async (password: string) => {
+    if (!isSupabaseConfigured || !supabase) {
+      return { ok: false, error: 'Password updates are unavailable in local demo mode.' };
+    }
+
+    const { error } = await supabase.auth.updateUser({ password });
+    return error ? { ok: false, error: error.message } : { ok: true };
   };
 
   const selectRole = async (role: UserRole) => {
@@ -275,7 +399,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, selectRole, updateProfile, logout }}
+      value={{
+        user,
+        loading,
+        login,
+        register,
+        verifyRegistration,
+        requestPasswordReset,
+        updatePassword,
+        selectRole,
+        updateProfile,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>
@@ -291,16 +426,16 @@ export const useAuth = () => {
 export function getRoleHomeRoute(role: UserRole): string {
   switch (role) {
     case 'equipment_owner':
-      return '/owner/dashboard';
+      return ROUTES.ownerDashboard;
     case 'expert':
-      return '/expert/dashboard';
+      return ROUTES.expertDashboard;
     case 'buyer':
-      return '/buyer/dashboard';
+      return ROUTES.buyerDashboard;
     case 'agri_admin':
     case 'platform_admin':
-      return '/admin';
+      return ROUTES.admin;
     case 'farmer':
     default:
-      return '/dashboard';
+      return ROUTES.dashboard;
   }
 }

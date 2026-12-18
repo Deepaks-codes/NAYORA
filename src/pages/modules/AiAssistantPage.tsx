@@ -9,6 +9,7 @@ import {
   ThumbsDown,
   ThumbsUp,
   Trash2,
+  X,
 } from 'lucide-react';
 import { DashboardLayout } from '../../components/DashboardLayout';
 import { SupportedLanguage } from '../../types';
@@ -19,6 +20,31 @@ interface ChatMsg {
   content: string;
   isError?: boolean;
   retryText?: string;
+  retryImage?: ImageAttachment;
+}
+
+interface ImageAttachment {
+  name: string;
+  mimeType: string;
+  data: string;
+}
+
+interface SpeechRecognitionEventLike {
+  results: ArrayLike<ArrayLike<{ transcript: string }>>;
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  start: () => void;
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+type SpeechRecognitionWindow = Window & {
+  SpeechRecognition?: SpeechRecognitionConstructor;
+  webkitSpeechRecognition?: SpeechRecognitionConstructor;
 }
 
 const SUGGESTED = [
@@ -40,6 +66,9 @@ export const AiAssistantPage: React.FC = () => {
   const [language, setLanguage] = useState<SupportedLanguage>('en');
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [image, setImage] = useState<ImageAttachment | null>(null);
+  const [actionError, setActionError] = useState('');
+  const [feedback, setFeedback] = useState<Record<string, 'helpful' | 'not-helpful'>>({});
   const [messages, setMessages] = useState<ChatMsg[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -50,20 +79,40 @@ export const AiAssistantPage: React.FC = () => {
   });
 
   const bottomRef = useRef<HTMLDivElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    const storedMessages = messages.map(({ retryImage: _retryImage, ...message }) => message);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(storedMessages));
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
-  const sendMessage = async (text: string) => {
-    const trimmed = text.trim();
+  const sendMessage = async (
+    text: string,
+    retryErrorId?: string,
+    retryImage?: ImageAttachment
+  ) => {
+    const attachedImage = retryImage || (!retryErrorId ? image : null);
+    const trimmed =
+      text.trim() ||
+      (attachedImage ? 'Please analyze the attached crop image.' : '');
     if (!trimmed || loading) return;
 
-    const userMsg: ChatMsg = { id: `u-${Date.now()}`, role: 'user', content: trimmed };
-    const nextHistory = [...messages, userMsg];
-    setMessages(nextHistory);
-    setInput('');
+    let nextHistory = messages;
+    if (retryErrorId) {
+      nextHistory = messages.filter((m) => m.id !== retryErrorId);
+      setMessages(nextHistory);
+    } else {
+      const userMsg: ChatMsg = {
+        id: `u-${Date.now()}`,
+        role: 'user',
+        content: attachedImage ? `${trimmed}\n[Image attached: ${attachedImage.name}]` : trimmed,
+      };
+      nextHistory = [...messages, userMsg];
+      setMessages(nextHistory);
+      setInput('');
+      setImage(null);
+    }
     setLoading(true);
 
     const endpoint = import.meta.env.VITE_AI_ENDPOINT || '/api/ai/chat';
@@ -78,6 +127,9 @@ export const AiAssistantPage: React.FC = () => {
             .filter((m) => !m.isError && m.id !== 'm-0')
             .slice(-6)
             .map((m) => ({ role: m.role, content: m.content })),
+          image: attachedImage
+            ? { mimeType: attachedImage.mimeType, data: attachedImage.data }
+            : undefined,
         }),
       });
 
@@ -103,6 +155,7 @@ export const AiAssistantPage: React.FC = () => {
           content: err?.message || 'Unable to reach NAYORA AI. Please try again.',
           isError: true,
           retryText: trimmed,
+          retryImage: attachedImage || undefined,
         },
       ]);
     } finally {
@@ -112,7 +165,77 @@ export const AiAssistantPage: React.FC = () => {
 
   const clearChat = () => {
     setMessages([WELCOME_MSG]);
+    setImage(null);
+    setActionError('');
+    setFeedback({});
     localStorage.removeItem(STORAGE_KEY);
+  };
+
+  const handleImageSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setActionError('Choose a PNG, JPEG, or WebP crop image.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setActionError('Crop images must be smaller than 2 MB.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        setActionError('Could not read the selected image.');
+        return;
+      }
+      const data = reader.result.split(',')[1];
+      if (!data) {
+        setActionError('Could not read the selected image.');
+        return;
+      }
+      setImage({ name: file.name, mimeType: file.type, data });
+      setActionError('');
+    };
+    reader.onerror = () => setActionError('Could not read the selected image.');
+    reader.readAsDataURL(file);
+  };
+
+  const startVoiceInput = () => {
+    const browserWindow = window as SpeechRecognitionWindow;
+    const Recognition =
+      browserWindow.SpeechRecognition || browserWindow.webkitSpeechRecognition;
+    if (!Recognition) {
+      setActionError('Voice input is not supported by this browser.');
+      return;
+    }
+
+    const recognition = new Recognition();
+    const localeByLanguage: Record<SupportedLanguage, string> = {
+      en: 'en-IN',
+      ta: 'ta-IN',
+      hi: 'hi-IN',
+      te: 'te-IN',
+      ml: 'ml-IN',
+      kn: 'kn-IN',
+    };
+    recognition.lang = localeByLanguage[language];
+    recognition.interimResults = false;
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript?.trim();
+      if (transcript) {
+        setInput((current) => (current ? `${current} ${transcript}` : transcript));
+        setActionError('');
+      }
+    };
+    recognition.onerror = (event) =>
+      setActionError(`Voice input failed: ${event.error}.`);
+    try {
+      recognition.start();
+    } catch {
+      setActionError('Could not start voice input. Check microphone permissions.');
+    }
   };
 
   return (
@@ -180,7 +303,7 @@ export const AiAssistantPage: React.FC = () => {
                 {m.isError && m.retryText && (
                   <button
                     type="button"
-                    onClick={() => sendMessage(m.retryText!)}
+                    onClick={() => sendMessage(m.retryText!, m.id, m.retryImage)}
                     className="mt-2 inline-flex items-center gap-1 text-xs font-semibold underline cursor-pointer"
                   >
                     <RefreshCw className="w-3 h-3" /> Retry
@@ -189,10 +312,30 @@ export const AiAssistantPage: React.FC = () => {
 
                 {m.role === 'assistant' && !m.isError && m.id !== 'm-0' && (
                   <div className="mt-2 flex items-center gap-2 text-[#737D73]">
-                    <button className="hover:text-[#2F7650]" aria-label="Helpful">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFeedback((current) => ({ ...current, [m.id]: 'helpful' }))
+                      }
+                      aria-label="Helpful"
+                      aria-pressed={feedback[m.id] === 'helpful'}
+                      className={`hover:text-[#2F7650] ${
+                        feedback[m.id] === 'helpful' ? 'text-[#2F7650]' : ''
+                      }`}
+                    >
                       <ThumbsUp className="w-3.5 h-3.5" />
                     </button>
-                    <button className="hover:text-[#BA1A1A]" aria-label="Not helpful">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFeedback((current) => ({ ...current, [m.id]: 'not-helpful' }))
+                      }
+                      aria-label="Not helpful"
+                      aria-pressed={feedback[m.id] === 'not-helpful'}
+                      className={`hover:text-[#BA1A1A] ${
+                        feedback[m.id] === 'not-helpful' ? 'text-[#BA1A1A]' : ''
+                      }`}
+                    >
                       <ThumbsDown className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -233,37 +376,73 @@ export const AiAssistantPage: React.FC = () => {
             e.preventDefault();
             sendMessage(input);
           }}
-          className="p-3 border-t border-[#E5EAE2] flex items-center gap-2"
+          className="p-3 border-t border-[#E5EAE2] space-y-2"
         >
-          <button
-            type="button"
-            className="p-2.5 rounded-xl border border-[#E5EAE2] text-[#535D53] hover:bg-[#F6F8F3]"
-            title="Voice input"
-          >
-            <Mic className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            className="p-2.5 rounded-xl border border-[#E5EAE2] text-[#535D53] hover:bg-[#F6F8F3]"
-            title="Upload crop image"
-          >
-            <ImageIcon className="w-4 h-4" />
-          </button>
-          <input
-            type="text"
-            value={input}
-            disabled={loading}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about crops, machinery, weather, or schemes..."
-            className="flex-1 px-3.5 py-2.5 rounded-[10px] border border-[#E5EAE2] text-sm focus:outline-none focus:border-[#2F7650]"
-          />
-          <button
-            type="submit"
-            disabled={loading || !input.trim()}
-            className="px-4 py-2.5 rounded-[10px] bg-[#173D2B] text-white text-sm font-semibold hover:bg-[#2F7650] disabled:opacity-50 cursor-pointer"
-          >
-            <Send className="w-4 h-4" />
-          </button>
+          {image && (
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-[#F6F8F3] border border-[#E5EAE2] px-3 py-2 text-xs">
+              <span className="flex items-center gap-2 truncate text-[#173D2B]">
+                <ImageIcon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{image.name}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setImage(null)}
+                aria-label="Remove attached image"
+                className="p-1 text-[#737D73] hover:text-[#BA1A1A]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+          {actionError && (
+            <p role="alert" className="text-xs text-[#BA1A1A]">
+              {actionError}
+            </p>
+          )}
+          <div className="flex items-center gap-2">
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handleImageSelection}
+              className="hidden"
+              aria-label="Select crop image"
+            />
+            <button
+              type="button"
+              onClick={startVoiceInput}
+              className="p-2.5 rounded-xl border border-[#E5EAE2] text-[#535D53] hover:bg-[#F6F8F3]"
+              title="Voice input"
+              aria-label="Voice input"
+            >
+              <Mic className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => imageInputRef.current?.click()}
+              className="p-2.5 rounded-xl border border-[#E5EAE2] text-[#535D53] hover:bg-[#F6F8F3]"
+              title="Upload crop image"
+              aria-label="Upload crop image"
+            >
+              <ImageIcon className="w-4 h-4" />
+            </button>
+            <input
+              type="text"
+              value={input}
+              disabled={loading}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about crops, machinery, weather, or schemes..."
+              className="flex-1 px-3.5 py-2.5 rounded-[10px] border border-[#E5EAE2] text-sm focus:outline-none focus:border-[#2F7650]"
+            />
+            <button
+              type="submit"
+              disabled={loading || (!input.trim() && !image)}
+              className="px-4 py-2.5 rounded-[10px] bg-[#173D2B] text-white text-sm font-semibold hover:bg-[#2F7650] disabled:opacity-50 cursor-pointer"
+              aria-label="Send message"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </div>
         </form>
       </div>
     </DashboardLayout>

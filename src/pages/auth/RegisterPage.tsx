@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { Logo } from '../../components/Logo';
 import { useAuth } from '../../context/AuthContext';
 import { SupportedLanguage } from '../../types';
+import { ROUTES } from '../../routes';
 
 export const RegisterPage: React.FC = () => {
   const { register } = useAuth();
@@ -61,13 +62,15 @@ export const RegisterPage: React.FC = () => {
       setError(res.error || 'Registration failed.');
       return;
     }
-    navigate('/select-role');
+    navigate(res.verificationRequired ? ROUTES.verify : ROUTES.selectRole, {
+      state: { email: form.email },
+    });
   };
 
   return (
     <div className="min-h-screen bg-[#F6F8F3] py-10 px-4">
       <div className="max-w-lg w-full mx-auto bg-white border border-[#E5EAE2] rounded-2xl p-6 sm:p-8">
-        <Link to="/">
+        <Link to={ROUTES.home}>
           <Logo showTagline />
         </Link>
         <h1 className="font-display text-2xl font-bold text-[#173D2B] mt-6">
@@ -216,7 +219,7 @@ export const RegisterPage: React.FC = () => {
 
         <p className="mt-5 text-center text-xs text-[#535D53]">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-[#2F7650] hover:underline">
+          <Link to={ROUTES.login} className="font-semibold text-[#2F7650] hover:underline">
             Sign in
           </Link>
         </p>

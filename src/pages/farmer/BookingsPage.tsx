@@ -4,6 +4,7 @@ import { DashboardLayout } from '../../components/DashboardLayout';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
+import { ROUTES } from '../../routes';
 
 export const BookingsPage: React.FC = () => {
   const { user } = useAuth();
@@ -37,7 +38,7 @@ export const BookingsPage: React.FC = () => {
           <div className="bg-white border border-[#E5EAE2] rounded-2xl p-10 text-center">
             <p className="text-sm font-semibold text-[#173D2B]">No bookings found</p>
             <Link
-              to="/equipment"
+              to={ROUTES.equipment}
               className="mt-3 inline-block px-4 py-2 rounded-[10px] bg-[#173D2B] text-white text-xs font-semibold"
             >
               Browse Equipment
@@ -58,7 +59,7 @@ export const BookingsPage: React.FC = () => {
                   />
                   <div>
                     <Link
-                      to={`/equipment/${b.equipment_id}`}
+                      to={ROUTES.equipmentDetail(b.equipment_id)}
                       className="font-display font-semibold text-[#173D2B] hover:text-[#2F7650]"
                     >
                       {b.equipment_name}

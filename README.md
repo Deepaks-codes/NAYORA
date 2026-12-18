@@ -22,6 +22,16 @@ npm run dev
 npm run build
 ```
 
+## Vercel Deployment
+
+Connect the GitHub repository to Vercel and configure `VITE_SUPABASE_URL`,
+`VITE_SUPABASE_ANON_KEY`, `GEMINI_API_KEY`, and `OPENWEATHER_API_KEY` as project
+environment variables. Keep Gemini and weather keys server-side; do not use a
+`VITE_` prefix for them.
+
+`vercel.json` rewrites application routes to the Vite entry point while leaving
+`/api/*` serverless functions available for AI and weather requests.
+
 ## Supabase Setup
 
 1. Create a new Supabase project.

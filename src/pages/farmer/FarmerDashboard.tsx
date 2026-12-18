@@ -15,6 +15,7 @@ import { DashboardLayout } from '../../components/DashboardLayout';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
+import { ROUTES } from '../../routes';
 
 export const FarmerDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -41,13 +42,13 @@ export const FarmerDashboard: React.FC = () => {
           </div>
           <div className="flex flex-wrap gap-2.5">
             <Link
-              to="/equipment"
+              to={ROUTES.equipment}
               className="px-4 py-2.5 rounded-[10px] bg-[#2F7650] hover:bg-[#78A96B] text-white text-xs font-semibold transition-colors"
             >
               Rent Machinery
             </Link>
             <Link
-              to="/ai-assistant"
+              to={ROUTES.aiAssistant}
               className="px-4 py-2.5 rounded-[10px] bg-white text-[#173D2B] hover:bg-[#F6F8F3] text-xs font-semibold transition-colors"
             >
               Ask NAYORA AI
@@ -65,7 +66,7 @@ export const FarmerDashboard: React.FC = () => {
             <p className="font-display text-2xl font-bold text-[#173D2B] mt-2 tabular-nums">
               {farmCrops.length}
             </p>
-            <Link to="/farm/crops" className="text-xs text-[#2F7650] font-medium mt-2 inline-block hover:underline">
+            <Link to={ROUTES.farmCrops} className="text-xs text-[#2F7650] font-medium mt-2 inline-block hover:underline">
               View farm crops →
             </Link>
           </div>
@@ -78,7 +79,7 @@ export const FarmerDashboard: React.FC = () => {
             <p className="font-display text-2xl font-bold text-[#173D2B] mt-2 tabular-nums">
               {upcomingBookings.length}
             </p>
-            <Link to="/bookings" className="text-xs text-[#2F7650] font-medium mt-2 inline-block hover:underline">
+            <Link to={ROUTES.bookings} className="text-xs text-[#2F7650] font-medium mt-2 inline-block hover:underline">
               Manage bookings →
             </Link>
           </div>
@@ -91,7 +92,7 @@ export const FarmerDashboard: React.FC = () => {
             <p className="font-display text-lg font-bold text-[#173D2B] mt-2">
               Setup Required
             </p>
-            <Link to="/weather" className="text-xs text-[#2F7650] font-medium mt-2 inline-block hover:underline">
+            <Link to={ROUTES.weather} className="text-xs text-[#2F7650] font-medium mt-2 inline-block hover:underline">
               Configure weather →
             </Link>
           </div>
@@ -104,7 +105,7 @@ export const FarmerDashboard: React.FC = () => {
             <p className="font-display text-2xl font-bold text-[#173D2B] mt-2 tabular-nums">
               {schemes.length}
             </p>
-            <Link to="/schemes" className="text-xs text-[#2F7650] font-medium mt-2 inline-block hover:underline">
+            <Link to={ROUTES.schemes} className="text-xs text-[#2F7650] font-medium mt-2 inline-block hover:underline">
               Check eligibility →
             </Link>
           </div>
@@ -118,14 +119,14 @@ export const FarmerDashboard: React.FC = () => {
               <h3 className="font-display text-base font-semibold text-[#173D2B]">
                 Upcoming Equipment Rentals
               </h3>
-              <Link to="/bookings" className="text-xs font-semibold text-[#2F7650] hover:underline">
+              <Link to={ROUTES.bookings} className="text-xs font-semibold text-[#2F7650] hover:underline">
                 View all
               </Link>
             </div>
             {myBookings.length === 0 ? (
               <div className="py-8 text-center text-sm text-[#737D73]">
                 No machinery bookings yet.{' '}
-                <Link to="/equipment" className="text-[#2F7650] font-semibold underline">
+                <Link to={ROUTES.equipment} className="text-[#2F7650] font-semibold underline">
                   Browse equipment
                 </Link>
               </div>
@@ -169,25 +170,25 @@ export const FarmerDashboard: React.FC = () => {
               </h3>
               <div className="grid grid-cols-2 gap-2.5">
                 <Link
-                  to="/equipment"
+                  to={ROUTES.equipment}
                   className="p-3 rounded-xl border border-[#E5EAE2] hover:border-[#2F7650] bg-[#F6F8F3] text-xs font-semibold text-[#173D2B] flex items-center gap-2"
                 >
                   <Tractor className="w-4 h-4 text-[#2F7650]" /> Rent Machine
                 </Link>
                 <Link
-                  to="/ai-assistant"
+                  to={ROUTES.aiAssistant}
                   className="p-3 rounded-xl border border-[#E5EAE2] hover:border-[#2F7650] bg-[#F6F8F3] text-xs font-semibold text-[#173D2B] flex items-center gap-2"
                 >
                   <Bot className="w-4 h-4 text-[#2F7650]" /> AI Assistant
                 </Link>
                 <Link
-                  to="/disease-detection"
+                  to={ROUTES.diseaseDetection}
                   className="p-3 rounded-xl border border-[#E5EAE2] hover:border-[#2F7650] bg-[#F6F8F3] text-xs font-semibold text-[#173D2B] flex items-center gap-2"
                 >
                   <ScanLine className="w-4 h-4 text-[#2F7650]" /> Scan Leaf
                 </Link>
                 <Link
-                  to="/markets"
+                  to={ROUTES.markets}
                   className="p-3 rounded-xl border border-[#E5EAE2] hover:border-[#2F7650] bg-[#F6F8F3] text-xs font-semibold text-[#173D2B] flex items-center gap-2"
                 >
                   <TrendingUp className="w-4 h-4 text-[#2F7650]" /> Mandi Rates
@@ -200,7 +201,7 @@ export const FarmerDashboard: React.FC = () => {
                 <h3 className="font-display text-base font-semibold text-[#173D2B]">
                   Recent Alerts
                 </h3>
-                <Link to="/notifications" className="text-xs text-[#2F7650] font-semibold">
+                <Link to={ROUTES.notifications} className="text-xs text-[#2F7650] font-semibold">
                   All
                 </Link>
               </div>
@@ -228,7 +229,7 @@ export const FarmerDashboard: React.FC = () => {
               </p>
             </div>
             <Link
-              to="/markets"
+              to={ROUTES.markets}
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#2F7650] hover:underline"
             >
               Explore Markets <ArrowRight className="w-3.5 h-3.5" />

@@ -1,8 +1,10 @@
 import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { ROUTES } from './routes';
 
 import { LandingPage } from './pages/LandingPage';
 import { AboutPage } from './pages/AboutPage';
@@ -11,6 +13,7 @@ import { RegisterPage } from './pages/auth/RegisterPage';
 import {
   ForgotPasswordPage,
   SelectRolePage,
+  UpdatePasswordPage,
   VerifyPage,
 } from './pages/auth/AuthFlowPages';
 
@@ -47,14 +50,15 @@ export function App() {
         <BrowserRouter>
           <Routes>
             {/* Public */}
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/verify" element={<VerifyPage />} />
+            <Route path={ROUTES.home} element={<LandingPage />} />
+            <Route path={ROUTES.about} element={<AboutPage />} />
+            <Route path={ROUTES.login} element={<LoginPage />} />
+            <Route path={ROUTES.register} element={<RegisterPage />} />
+            <Route path={ROUTES.forgotPassword} element={<ForgotPasswordPage />} />
+            <Route path={ROUTES.updatePassword} element={<UpdatePasswordPage />} />
+            <Route path={ROUTES.verify} element={<VerifyPage />} />
             <Route
-              path="/select-role"
+              path={ROUTES.selectRole}
               element={
                 <ProtectedRoute>
                   <SelectRolePage />
@@ -64,47 +68,47 @@ export function App() {
 
             {/* Farmer & Shared */}
             <Route
-              path="/dashboard"
+              path={ROUTES.dashboard}
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['farmer']}>
                   <FarmerDashboard />
                 </ProtectedRoute>
               }
             />
-            <Route path="/farm" element={<ProtectedRoute><FarmManagementPage /></ProtectedRoute>} />
-            <Route path="/farm/crops" element={<ProtectedRoute><FarmManagementPage /></ProtectedRoute>} />
-            <Route path="/equipment" element={<EquipmentMarketplace />} />
-            <Route path="/equipment/:id" element={<EquipmentDetail />} />
-            <Route path="/bookings" element={<ProtectedRoute><BookingsPage /></ProtectedRoute>} />
-            <Route path="/bookings/:id" element={<ProtectedRoute><BookingsPage /></ProtectedRoute>} />
-            <Route path="/ai-assistant" element={<ProtectedRoute><AiAssistantPage /></ProtectedRoute>} />
-            <Route path="/ai-history" element={<ProtectedRoute><AiAssistantPage /></ProtectedRoute>} />
-            <Route path="/crop-library" element={<CropLibraryPage />} />
-            <Route path="/crop-library/:id" element={<CropDetailPage />} />
-            <Route path="/crop-comparison" element={<CropLibraryPage />} />
-            <Route path="/disease-detection" element={<ProtectedRoute><DiseaseDetectionPage /></ProtectedRoute>} />
-            <Route path="/disease-results/:id" element={<ProtectedRoute><DiseaseDetectionPage /></ProtectedRoute>} />
-            <Route path="/disease-history" element={<ProtectedRoute><DiseaseDetectionPage /></ProtectedRoute>} />
-            <Route path="/markets" element={<MarketPricesPage />} />
-            <Route path="/markets/history" element={<MarketPricesPage />} />
-            <Route path="/buyers" element={<BuyerDashboard />} />
-            <Route path="/produce" element={<BuyerDashboard />} />
-            <Route path="/weather" element={<WeatherPage />} />
-            <Route path="/soil-health" element={<WeatherPage />} />
-            <Route path="/irrigation" element={<WeatherPage />} />
-            <Route path="/farm-activities" element={<ProtectedRoute><FarmManagementPage /></ProtectedRoute>} />
-            <Route path="/schemes" element={<SchemesPage />} />
-            <Route path="/schemes/:id" element={<SchemesPage />} />
-            <Route path="/scheme-eligibility" element={<SchemesPage />} />
-            <Route path="/scheme-applications" element={<ProtectedRoute><SchemesPage /></ProtectedRoute>} />
-            <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
-            <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
-            <Route path="/settings" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
-            <Route path="/support" element={<AboutPage />} />
+            <Route path={ROUTES.farm} element={<ProtectedRoute allowedRoles={['farmer']}><FarmManagementPage /></ProtectedRoute>} />
+            <Route path={ROUTES.farmCrops} element={<ProtectedRoute allowedRoles={['farmer']}><FarmManagementPage /></ProtectedRoute>} />
+            <Route path={ROUTES.equipment} element={<EquipmentMarketplace />} />
+            <Route path={ROUTES.equipmentDetailRoute} element={<EquipmentDetail />} />
+            <Route path={ROUTES.bookings} element={<ProtectedRoute allowedRoles={['farmer']}><BookingsPage /></ProtectedRoute>} />
+            <Route path={ROUTES.bookingDetailRoute} element={<ProtectedRoute allowedRoles={['farmer']}><BookingsPage /></ProtectedRoute>} />
+            <Route path={ROUTES.aiAssistant} element={<ProtectedRoute><AiAssistantPage /></ProtectedRoute>} />
+            <Route path={ROUTES.aiHistory} element={<ProtectedRoute><AiAssistantPage /></ProtectedRoute>} />
+            <Route path={ROUTES.cropLibrary} element={<CropLibraryPage />} />
+            <Route path={ROUTES.cropDetailRoute} element={<CropDetailPage />} />
+            <Route path={ROUTES.cropComparison} element={<CropLibraryPage />} />
+            <Route path={ROUTES.diseaseDetection} element={<ProtectedRoute allowedRoles={['farmer']}><DiseaseDetectionPage /></ProtectedRoute>} />
+            <Route path={ROUTES.diseaseResultRoute} element={<ProtectedRoute allowedRoles={['farmer']}><DiseaseDetectionPage /></ProtectedRoute>} />
+            <Route path={ROUTES.diseaseHistory} element={<ProtectedRoute allowedRoles={['farmer']}><DiseaseDetectionPage /></ProtectedRoute>} />
+            <Route path={ROUTES.markets} element={<MarketPricesPage />} />
+            <Route path={ROUTES.marketHistory} element={<MarketPricesPage />} />
+            <Route path={ROUTES.buyers} element={<ProtectedRoute allowedRoles={['buyer']}><BuyerDashboard /></ProtectedRoute>} />
+            <Route path={ROUTES.produce} element={<ProtectedRoute allowedRoles={['buyer']}><BuyerDashboard /></ProtectedRoute>} />
+            <Route path={ROUTES.weather} element={<WeatherPage />} />
+            <Route path={ROUTES.soilHealth} element={<WeatherPage />} />
+            <Route path={ROUTES.irrigation} element={<WeatherPage />} />
+            <Route path={ROUTES.farmActivities} element={<ProtectedRoute allowedRoles={['farmer']}><FarmManagementPage /></ProtectedRoute>} />
+            <Route path={ROUTES.schemes} element={<SchemesPage />} />
+            <Route path={ROUTES.schemeDetailRoute} element={<SchemesPage />} />
+            <Route path={ROUTES.schemeEligibility} element={<SchemesPage />} />
+            <Route path={ROUTES.schemeApplications} element={<ProtectedRoute><SchemesPage /></ProtectedRoute>} />
+            <Route path={ROUTES.notifications} element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+            <Route path={ROUTES.profile} element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+            <Route path={ROUTES.settings} element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+            <Route path={ROUTES.support} element={<AboutPage />} />
 
             {/* Equipment Owner */}
             <Route
-              path="/owner/dashboard"
+              path={ROUTES.ownerDashboard}
               element={
                 <ProtectedRoute allowedRoles={['equipment_owner']}>
                   <OwnerDashboard />
@@ -112,7 +116,7 @@ export function App() {
               }
             />
             <Route
-              path="/owner/equipment"
+              path={ROUTES.ownerEquipment}
               element={
                 <ProtectedRoute allowedRoles={['equipment_owner']}>
                   <OwnerEquipmentList />
@@ -120,7 +124,7 @@ export function App() {
               }
             />
             <Route
-              path="/owner/equipment/add"
+              path={ROUTES.ownerEquipmentAdd}
               element={
                 <ProtectedRoute allowedRoles={['equipment_owner']}>
                   <OwnerEquipmentForm />
@@ -128,7 +132,7 @@ export function App() {
               }
             />
             <Route
-              path="/owner/equipment/:id/edit"
+              path={ROUTES.ownerEquipmentEditRoute}
               element={
                 <ProtectedRoute allowedRoles={['equipment_owner']}>
                   <OwnerEquipmentForm />
@@ -136,7 +140,7 @@ export function App() {
               }
             />
             <Route
-              path="/owner/bookings"
+              path={ROUTES.ownerBookings}
               element={
                 <ProtectedRoute allowedRoles={['equipment_owner']}>
                   <OwnerBookingsPage />
@@ -144,7 +148,7 @@ export function App() {
               }
             />
             <Route
-              path="/owner/availability"
+              path={ROUTES.ownerAvailability}
               element={
                 <ProtectedRoute allowedRoles={['equipment_owner']}>
                   <OwnerEquipmentList />
@@ -152,7 +156,7 @@ export function App() {
               }
             />
             <Route
-              path="/owner/earnings"
+              path={ROUTES.ownerEarnings}
               element={
                 <ProtectedRoute allowedRoles={['equipment_owner']}>
                   <OwnerDashboard />
@@ -160,7 +164,7 @@ export function App() {
               }
             />
             <Route
-              path="/owner/reviews"
+              path={ROUTES.ownerReviews}
               element={
                 <ProtectedRoute allowedRoles={['equipment_owner']}>
                   <OwnerDashboard />
@@ -170,42 +174,42 @@ export function App() {
 
             {/* Expert */}
             <Route
-              path="/expert/dashboard"
+              path={ROUTES.expertDashboard}
               element={
                 <ProtectedRoute allowedRoles={['expert']}>
                   <ExpertDashboard />
                 </ProtectedRoute>
               }
             />
-            <Route path="/expert/consultations" element={<ProtectedRoute allowedRoles={['expert']}><ExpertDashboard /></ProtectedRoute>} />
-            <Route path="/expert/disease-reviews" element={<ProtectedRoute allowedRoles={['expert']}><ExpertDashboard /></ProtectedRoute>} />
-            <Route path="/expert/profile" element={<ProtectedRoute allowedRoles={['expert']}><ProfilePage /></ProtectedRoute>} />
+            <Route path={ROUTES.expertConsultations} element={<ProtectedRoute allowedRoles={['expert']}><ExpertDashboard /></ProtectedRoute>} />
+            <Route path={ROUTES.expertDiseaseReviews} element={<ProtectedRoute allowedRoles={['expert']}><ExpertDashboard /></ProtectedRoute>} />
+            <Route path={ROUTES.expertProfile} element={<ProtectedRoute allowedRoles={['expert']}><ProfilePage /></ProtectedRoute>} />
 
             {/* Buyer */}
             <Route
-              path="/buyer/dashboard"
+              path={ROUTES.buyerDashboard}
               element={
                 <ProtectedRoute allowedRoles={['buyer']}>
                   <BuyerDashboard />
                 </ProtectedRoute>
               }
             />
-            <Route path="/buyer/produce" element={<ProtectedRoute allowedRoles={['buyer']}><BuyerDashboard /></ProtectedRoute>} />
-            <Route path="/buyer/enquiries" element={<ProtectedRoute allowedRoles={['buyer']}><BuyerDashboard /></ProtectedRoute>} />
-            <Route path="/buyer/profile" element={<ProtectedRoute allowedRoles={['buyer']}><ProfilePage /></ProtectedRoute>} />
+            <Route path={ROUTES.buyerProduce} element={<ProtectedRoute allowedRoles={['buyer']}><BuyerDashboard /></ProtectedRoute>} />
+            <Route path={ROUTES.buyerEnquiries} element={<ProtectedRoute allowedRoles={['buyer']}><BuyerDashboard /></ProtectedRoute>} />
+            <Route path={ROUTES.buyerProfile} element={<ProtectedRoute allowedRoles={['buyer']}><ProfilePage /></ProtectedRoute>} />
 
             {/* Admin */}
             <Route
-              path="/admin"
+              path={ROUTES.admin}
               element={
                 <ProtectedRoute allowedRoles={['agri_admin', 'platform_admin']}>
                   <AdminDashboard />
                 </ProtectedRoute>
               }
             />
-            <Route path="/admin/*" element={<ProtectedRoute allowedRoles={['agri_admin', 'platform_admin']}><AdminDashboard /></ProtectedRoute>} />
+            <Route path={ROUTES.adminWildcard} element={<ProtectedRoute allowedRoles={['agri_admin', 'platform_admin']}><AdminDashboard /></ProtectedRoute>} />
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path={ROUTES.notFound} element={<NotFoundPage />} />
           </Routes>
         </BrowserRouter>
       </DataProvider>

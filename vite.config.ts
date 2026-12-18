@@ -45,6 +45,7 @@ function weatherProxyPlugin(): Plugin {
                 message: parsed.message,
                 language: parsed.language,
                 history: parsed.history,
+                image: parsed.image,
               });
               res.statusCode = 200;
               res.end(JSON.stringify({ reply }));

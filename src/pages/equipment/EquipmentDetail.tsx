@@ -1,13 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Calendar, CheckCircle2, MapPin, ShieldCheck, Star, User } from 'lucide-react';
 import { DashboardLayout } from '../../components/DashboardLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
+import { ROUTES } from '../../routes';
 
 export const EquipmentDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
   const { equipment, bookings, reviews, createBooking } = useData();
 
@@ -50,7 +52,7 @@ export const EquipmentDetail: React.FC = () => {
       <DashboardLayout title="Equipment Not Found">
         <div className="bg-white border border-[#E5EAE2] rounded-2xl p-8 text-center">
           <p className="text-sm font-semibold text-[#173D2B]">Equipment not found.</p>
-          <Link to="/equipment" className="text-xs text-[#2F7650] underline mt-2 inline-block">
+          <Link to={ROUTES.equipment} className="text-xs text-[#2F7650] underline mt-2 inline-block">
             Back to Marketplace
           </Link>
         </div>
@@ -62,7 +64,11 @@ export const EquipmentDetail: React.FC = () => {
     e.preventDefault();
     setError('');
     if (!user) {
-      navigate('/login');
+      navigate(ROUTES.login, { state: { from: location } });
+      return;
+    }
+    if (user.role !== 'farmer') {
+      setError('Only farmer accounts can book equipment.');
       return;
     }
     if (submitting) return;
@@ -80,14 +86,14 @@ export const EquipmentDetail: React.FC = () => {
       setError(res.error || 'Could not submit booking.');
       return;
     }
-    navigate('/bookings');
+    navigate(ROUTES.bookings);
   };
 
   return (
     <DashboardLayout title={item.name}>
       <div className="space-y-6">
         <Link
-          to="/equipment"
+          to={ROUTES.equipment}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#173D2B] hover:underline"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Machinery Marketplace

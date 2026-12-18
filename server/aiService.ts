@@ -2,7 +2,7 @@
 
 const aiRateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const AI_RATE_LIMIT_MAX = 30; // 30 requests per minute per IP
-const AI_TIMEOUT_MS = 15000;
+const AI_TIMEOUT_MS = 45000;
 
 export class AiServiceError extends Error {
   status: number;
@@ -31,6 +31,7 @@ export async function generateAiReply(params: {
   message: string;
   language?: string;
   history?: Array<{ role: 'user' | 'assistant'; content: string }>;
+  image?: { mimeType: string; data: string };
 }): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -41,17 +42,41 @@ export async function generateAiReply(params: {
     );
   }
 
-  const message = params.message?.trim();
-  if (!message || message.length > 2000) {
+  const message = params.message?.trim() || '';
+  if ((!message && !params.image) || message.length > 2000) {
     throw new AiServiceError(
-      'Please enter a question between 1 and 2000 characters.',
+      'Please enter a question of at most 2000 characters or attach a supported crop image.',
       400,
       'INVALID_INPUT'
+    );
+  }
+  if (
+    params.image &&
+    (!['image/jpeg', 'image/png', 'image/webp'].includes(params.image.mimeType) ||
+      !params.image.data ||
+      params.image.data.length > 2_800_000)
+  ) {
+    throw new AiServiceError(
+      'Attach a PNG, JPEG, or WebP image smaller than 2 MB.',
+      400,
+      'INVALID_IMAGE'
     );
   }
 
   const language = params.language || 'en';
   const systemPrompt = `You are NAYORA AI ("Smart Farming. Equal Opportunities."), an agricultural advisor for Indian farmers. Respond clearly, practically, and concisely in language code "${language}". Support crop cultivation, soil health, irrigation, crop diseases, agricultural machinery, government schemes, and market practices. Never invent live market prices or weather forecasts.`;
+
+  const promptParts: Array<
+    { text: string } | { inline_data: { mime_type: string; data: string } }
+  > = [{ text: `${systemPrompt}\n\nUser question: ${message}` }];
+  if (params.image) {
+    promptParts.push({
+      inline_data: {
+        mime_type: params.image.mimeType,
+        data: params.image.data,
+      },
+    });
+  }
 
   const contents = [
     ...(params.history || []).slice(-6).map((m) => ({
@@ -60,25 +85,37 @@ export async function generateAiReply(params: {
     })),
     {
       role: 'user',
-      parts: [{ text: `${systemPrompt}\n\nUser question: ${message}` }],
+      parts: promptParts,
     },
   ];
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
 
+  const modelId = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
         body: JSON.stringify({ contents }),
         signal: controller.signal,
       }
     );
 
     if (!res.ok) {
+      if (res.status === 404) {
+        throw new AiServiceError(
+          'Gemini model/endpoint returned 404. Ensure GEMINI_API_KEY in .env is a valid Google AI Studio key (starts with AIza...).',
+          502,
+          'AI_NOT_FOUND'
+        );
+      }
       if (res.status === 401 || res.status === 403) {
         throw new AiServiceError('Gemini API authentication failed.', 502, 'AI_AUTH_ERROR');
       }

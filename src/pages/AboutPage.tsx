@@ -2,16 +2,17 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, Sprout, Users } from 'lucide-react';
 import { Logo } from '../components/Logo';
+import { ROUTES } from '../routes';
 
 export const AboutPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F6F8F3] text-[#202820]">
       <header className="bg-white border-b border-[#E5EAE2] h-16 px-4 sm:px-8 flex items-center justify-between">
-        <Link to="/">
+        <Link to={ROUTES.home}>
           <Logo />
         </Link>
         <Link
-          to="/"
+          to={ROUTES.home}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#173D2B] hover:underline"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Home
