@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NAYORA — Complete User &amp; Setup Manual</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; color: #202820; line-height: 1.55; margin: 36px; font-size: 13px; }
+    h1 { color: #173D2B; border-bottom: 2px solid #2F7650; padding-bottom: 8px; margin-bottom: 4px; }
+    .tagline { color: #2F7650; font-weight: 600; margin-bottom: 24px; }
+    h2 { color: #173D2B; margin-top: 24px; border-left: 4px solid #D6AE62; padding-left: 10px; }
+    h3 { color: #2F7650; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    th, td { border: 1px solid #E5EAE2; padding: 8px 10px; text-align: left; }
+    th { background: #F6F8F3; color: #173D2B; }
+    pre, code { background: #F6F8F3; border: 1px solid #E5EAE2; border-radius: 4px; padding: 2px 5px; font-family: Consolas, monospace; font-size: 12px; }
+    pre { padding: 10px 12px; white-space: pre-wrap; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <h1>NAYORA — Complete User &amp; Setup Manual</h1>
+  <div class="tagline">Smart Farming. Equal Opportunities.</div>
+
+  <h2>1. Quick Start (Local Development)</h2>
+  <pre>npm install
+cp .env.example .env
+npm run dev</pre>
+  <p>Open <strong>http://localhost:5173/</strong> in your browser. For a production build, run <code>npm run build</code>.</p>
+
+  <h2>2. Demo Login Accounts</h2>
+  <p>Password for all demo accounts: <code>Password123!</code></p>
+  <table>
+    <thead>
+      <tr><th>Role</th><th>Email</th><th>Mobile</th><th>Dashboard Route</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Farmer</td><td>farmer@nayora.in</td><td>9876543210</td><td>/dashboard</td></tr>
+      <tr><td>Equipment Owner</td><td>owner@nayora.in</td><td>9876500001</td><td>/owner/dashboard</td></tr>
+      <tr><td>Agricultural Expert</td><td>expert@nayora.in</td><td>9876500002</td><td>/expert/dashboard</td></tr>
+      <tr><td>Buyer</td><td>buyer@nayora.in</td><td>9876500003</td><td>/buyer/dashboard</td></tr>
+      <tr><td>Platform Admin</td><td>admin@nayora.in</td><td>9876500004</td><td>/admin</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Core Workflows by Role</h2>
+  <h3>Farmer (/dashboard)</h3>
+  <ul>
+    <li><strong>Machinery Rental (/equipment):</strong> Search by keyword, category, state, max daily rate, and availability. Select dates to submit a booking request (prevents overlapping dates and self-booking).</li>
+    <li><strong>My Bookings (/bookings):</strong> Track status (PENDING &rarr; APPROVED &rarr; ACTIVE &rarr; COMPLETED), cancel bookings, and submit reviews.</li>
+    <li><strong>NAYORA AI (/ai-assistant):</strong> Multilingual agricultural advisor (English, Tamil, Hindi, Telugu, Malayalam, Kannada) with chat history, clear conversation, and retry.</li>
+    <li><strong>Crop Library (/crop-library):</strong> Cultivation guides, soil/climate/irrigation requirements, and favorites.</li>
+    <li><strong>Disease Detection (/disease-detection):</strong> Upload leaf images (JPG/PNG, max 5MB) and request an Agricultural Expert review.</li>
+    <li><strong>Market Intelligence (/markets):</strong> Mandi price comparisons and charts (labelled demonstration dataset).</li>
+    <li><strong>Smart Farming (/weather, /farm):</strong> Live weather dashboard, 24-hour temperature &amp; rainfall charts, and farm/crop management.</li>
+    <li><strong>Government Schemes (/schemes):</strong> Browse PM-KISAN, SMAM, PMFBY, view required documents, and track applications.</li>
+  </ul>
+
+  <h3>Equipment Owner (/owner/dashboard)</h3>
+  <ul>
+    <li><strong>Add / Edit Equipment (/owner/equipment/add):</strong> Publish machinery listings with category, daily rate, location, and image.</li>
+    <li><strong>Manage Bookings (/owner/bookings):</strong> Approve or reject farmer requests, mark rentals Active, and mark them Completed.</li>
+  </ul>
+
+  <h3>Agricultural Expert (/expert/dashboard), Buyer (/buyer/dashboard) &amp; Admin (/admin)</h3>
+  <ul>
+    <li><strong>Expert:</strong> Review farmer consultations and disease scan requests.</li>
+    <li><strong>Buyer:</strong> Browse produce listings and send procurement enquiries.</li>
+    <li><strong>Admin:</strong> View platform metrics and verify/revoke equipment listings.</li>
+  </ul>
+
+  <h2>4. Environment Variables (.env)</h2>
+  <pre>VITE_SUPABASE_URL=https://your-project-id.supabase.co
+VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+VITE_AI_ENDPOINT=/api/ai/chat
+
+# Server-side secrets (NEVER prefix with VITE_)
+OPENWEATHER_API_KEY=your-openweathermap-api-key
+WEATHER_PROVIDER=openweathermap
+GEMINI_API_KEY=your-gemini-api-key</pre>
+
+  <h2>5. Supabase &amp; Vercel Deployment</h2>
+  <ul>
+    <li><strong>Supabase:</strong> Run <code>supabase/migrations/001_initial_schema.sql</code> in the Supabase SQL Editor to create all tables, constraints, indexes, and Row Level Security (RLS) policies.</li>
+    <li><strong>Vercel:</strong> Connect your repository, set <code>VITE_SUPABASE_URL</code>, <code>VITE_SUPABASE_ANON_KEY</code>, <code>GEMINI_API_KEY</code>, and <code>OPENWEATHER_API_KEY</code> in Vercel Project Environment Variables, and deploy.</li>
+  </ul>
+</body>
+</html>
